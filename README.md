@@ -22,6 +22,7 @@ Alle Daten liegen nur auf dem iPhone. Unter **Einstellungen** erstellt „Backup
 1. In **Safari** öffnen: <https://vanderbrandung.github.io/simon-tracking/>
 2. Teilen-Symbol → **„Zum Home-Bildschirm“**
 3. Ab jetzt über das Symbol starten; die App funktioniert auch offline.
+4. Schichten erst **nach** der Installation eintragen: Safari und die Home-Bildschirm-App haben getrennte Daten, in Safari eingetragene Schichten erscheinen in der installierten App nicht.
 
 > Wichtig: Die Daten liegen nur in dieser App auf diesem iPhone. Wird die App vom Home-Bildschirm gelöscht, sind auch die gespeicherten Schichten weg. Exportierte PDFs/CSVs und Backup-Dateien bleiben natürlich erhalten.
 
@@ -53,6 +54,9 @@ Design und Plan: `docs/superpowers/specs/` und `docs/superpowers/plans/`.
 Einmalig im GitHub-Repo:
 
 1. Repo **öffentlich** stellen (GitHub Pages ist für private Repos nur mit bezahltem Plan verfügbar).
-2. *Settings → Pages → Build and deployment → Source:* **GitHub Actions**.
+2. Zuerst `main` pushen, danach `dev` (`git push -u origin main`, dann `git push -u origin dev`). Der erste Push legt das Repo-Standardbranch fest; der Workflow läuft nur auf `main`.
+3. Unter *Settings → Branches* prüfen, dass `main` der Standardbranch ist.
+4. *Settings → Pages → Build and deployment → Source:* **GitHub Actions**.
+5. Ist der Deploy-Job des ersten Workflow-Laufs fehlgeschlagen (Pages war noch nicht eingerichtet), unter *Actions* diesen Lauf mit *Re-run failed jobs* bzw. *Re-run all jobs* neu starten.
 
 Danach baut und veröffentlicht der Workflow `.github/workflows/deploy.yml` die App bei jedem Push auf `main` (oder manuell unter *Actions → Deploy to GitHub Pages → Run workflow*). Entwickelt wird auf `dev`; zum Veröffentlichen `dev` nach `main` mergen. Installierte Apps holen sich Updates beim nächsten Start automatisch.
