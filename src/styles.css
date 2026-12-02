@@ -82,6 +82,9 @@ h1, h2, p { margin: 0; }
 .entry-line .amount { font-size: 17px; }
 .entry-line.second { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
 .entry-line.times-row { grid-template-columns: auto auto; justify-content: space-between; }
+.entry-line.weekday-row { grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: 12px; min-height: 44px; padding: 0 16px; }
+.entry-line.weekday-row .count { font-variant-numeric: tabular-nums; color: var(--muted); }
+.entry-line.shift-row { padding: 12px 16px; gap: 12px; }
 .entry-line.sum { grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; min-height: 48px; padding: 0 12px 0 16px; background: #1f1f1f; }
 .entry-line.sum .name, .entry-line.sum .hours { font-size: 14px; font-weight: 600; color: var(--muted); }
 .entry-line.sum .amount { font-size: 15px; }

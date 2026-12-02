@@ -27,6 +27,12 @@ export function shortDate(iso: string): string {
   return `${d}.${m}.${y}`;
 }
 
+/** Today's local calendar date as "YYYY-MM-DD" (no timezone shift, unlike toISOString). */
+export function todayIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 /** "2026-12" → "Dezember 2026". */
 export function formatMonth(month: string): string {
   const [y, m] = month.split('-').map(Number);

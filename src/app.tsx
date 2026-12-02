@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'preact/compat';
 import { useState } from 'preact/hooks';
 import { addShift, deleteShift, newDraft, updateShift } from './domain/actions';
 import { saveBackup } from './export/backupFile';
@@ -6,6 +7,9 @@ import { TabBar, type Tab } from './components/TabBar';
 import { ShiftForm } from './screens/ShiftForm';
 import { Settings } from './screens/Settings';
 import { ShiftList } from './screens/ShiftList';
+
+// Chart.js (and the export sheet) load only with this tab.
+const Analytics = lazy(() => import('./screens/Analytics').then((m) => ({ default: m.Analytics })));
 
 type View = { tab: Tab } | { screen: 'shift'; id: string | null };
 
@@ -65,7 +69,9 @@ export function App() {
       ) : tab === 'settings' ? (
         <Settings data={data} update={update} />
       ) : (
-        <div class="scroll" />
+        <Suspense fallback={<div class="scroll" />}>
+          <Analytics data={data} />
+        </Suspense>
       )}
       <TabBar active={tab} onSelect={(t) => setView({ tab: t })} />
     </div>

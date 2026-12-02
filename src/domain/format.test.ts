@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest';
-import { formatDate, formatEuro, formatHours, formatMonth, shiftDateFor, shortDate } from './format';
+import { afterEach, expect, test, vi } from 'vitest';
+import { formatDate, formatEuro, formatHours, formatMonth, shiftDateFor, shortDate, todayIso } from './format';
 
 test('formats cents as German euro amount', () => {
   expect(formatEuro(18650)).toBe('186,50 €');
@@ -31,4 +31,14 @@ test('formats a month in German', () => {
 
 test('formats a short date', () => {
   expect(shortDate('2026-12-01')).toBe('01.12.2026');
+});
+
+afterEach(() => vi.useRealTimers());
+
+test('todayIso is the local calendar date, also shortly after midnight', () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 2, 12));
+  expect(todayIso()).toBe('2026-12-02');
+  vi.setSystemTime(new Date(2026, 0, 5, 0, 30));
+  expect(todayIso()).toBe('2026-01-05');
 });
