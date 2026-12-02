@@ -45,7 +45,7 @@ export function ShiftList({ data, onNew, onOpen, onBackup }: Props) {
             </div>
             <ul class="card-list">
               {g.shifts.map((s) => (
-                <li key={s.id}>
+                <li key={s.id} class="shift-row">
                   <button type="button" class="shift-card" onClick={() => onOpen(s.id)}>
                     <span class="shift-main">
                       <strong>{formatDate(s.date)}</strong>

@@ -31,7 +31,7 @@ test('an existing shift can be edited and deleted', () => {
   fireEvent.click(getByRole('button', { name: 'Speichern' }));
 
   fireEvent.click(container.querySelector('.shift-card')!);
-  fireEvent.change(getByLabelText('Ende'), { target: { value: '07:00' } });
+  fireEvent.input(getByLabelText('Ende'), { target: { value: '07:00' } });
   fireEvent.click(getByRole('button', { name: 'Speichern' }));
   expect(loadData().shifts[0].end).toBe('07:00');
 

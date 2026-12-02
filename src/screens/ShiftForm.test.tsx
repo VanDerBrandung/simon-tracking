@@ -31,7 +31,7 @@ test('shows pay and calculation for the initial draft', () => {
 
 test('pay follows a changed end time and rate', () => {
   const { card, field } = setup();
-  fireEvent.change(field('Ende'), { target: { value: '07:00' } });
+  fireEvent.input(field('Ende'), { target: { value: '07:00' } });
   expect(card()).toContain('225,00 €');
   fireEvent.input(field('Stundenlohn'), { target: { value: '30' } });
   expect(card()).toContain('270,00 €');
@@ -55,8 +55,8 @@ test('Speichern passes exactly the draft', () => {
 
 test('Speichern passes edited values', () => {
   const { getByRole, field, onSave } = setup();
-  fireEvent.change(field('Datum'), { target: { value: '2026-12-03' } });
-  fireEvent.change(field('Beginn'), { target: { value: '20:30' } });
+  fireEvent.input(field('Datum'), { target: { value: '2026-12-03' } });
+  fireEvent.input(field('Beginn'), { target: { value: '20:30' } });
   fireEvent.click(getByRole('button', { name: 'Speichern' }));
   expect(onSave).toHaveBeenCalledWith({ ...draft, date: '2026-12-03', start: '20:30' });
 });
@@ -71,7 +71,7 @@ test('two immediate clicks on Speichern save once', () => {
 
 test('start equal to end shows "Zeit prüfen" and disables Speichern', () => {
   const { getByText, getByRole, field, onSave } = setup();
-  fireEvent.change(field('Ende'), { target: { value: '22:00' } });
+  fireEvent.input(field('Ende'), { target: { value: '22:00' } });
   expect(getByText('Zeit prüfen')).toBeTruthy();
   const button = getByRole('button', { name: 'Speichern' }) as HTMLButtonElement;
   expect(button.disabled).toBe(true);
@@ -89,7 +89,9 @@ test.each([
   ['Ende', '06:00', 'end'],
 ])('clearing %s shows the old value again and saves it', (label, old, key) => {
   const { field, getByRole, onSave } = setup();
-  fireEvent.change(field(label), { target: { value: '' } });
+  fireEvent.input(field(label), { target: { value: '' } });
+  expect(onSave).not.toHaveBeenCalled();
+  fireEvent.blur(field(label));
   expect(field(label).value).toBe(old);
   fireEvent.click(getByRole('button', { name: 'Speichern' }));
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ [key]: old }));

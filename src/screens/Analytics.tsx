@@ -95,7 +95,7 @@ export function Analytics({ data }: { data: AppData }) {
               <h2 class="section-label">Schichten im Zeitraum</h2>
               <ul class="group">
                 {analysis.shifts.map((s) => (
-                  <li key={s.id} class="entry-line shift-row">
+                  <li key={s.id} class="entry-line period-shift">
                     <span class="shift-main">
                       <strong>{formatDate(s.date)}</strong>
                       <small>{s.start}–{s.end} · {formatMinutesAsHours(shiftMinutes(s))} Std.</small>

@@ -72,9 +72,29 @@ test('Eigener shows Von and Bis and applies the range', () => {
   const von = getByLabelText('Von') as HTMLInputElement;
   expect(getByLabelText('Bis')).toBeTruthy();
   expect(von.value).toBe('2026-12-01');
-  fireEvent.change(von, { target: { value: '2026-12-02' } });
+  fireEvent.input(von, { target: { value: '2026-12-02' } });
   expect(getByText('02.12.2026 – 31.12.2026')).toBeTruthy();
   expect(kpi(container, 'Schichten')).toBe('1');
+});
+
+test('a reversed custom range is read the other way round', () => {
+  const { getByRole, getByLabelText, getByText } = render(<Analytics data={data} />);
+  fireEvent.click(getByRole('button', { name: 'Eigener' }));
+  fireEvent.input(getByLabelText('Von'), { target: { value: '2026-12-31' } });
+  fireEvent.input(getByLabelText('Bis'), { target: { value: '2026-12-01' } });
+  expect(getByText('01.12.2026 – 31.12.2026')).toBeTruthy();
+  expect(getByText('Wochentage')).toBeTruthy();
+});
+
+test('a cleared date field keeps the range and reverts on blur', () => {
+  const { getByRole, getByLabelText, getByText } = render(<Analytics data={data} />);
+  fireEvent.click(getByRole('button', { name: 'Eigener' }));
+  const von = getByLabelText('Von') as HTMLInputElement;
+  fireEvent.input(von, { target: { value: '' } });
+  expect(getByText('01.12.2026 – 31.12.2026')).toBeTruthy();
+  fireEvent.blur(von);
+  expect(von.value).toBe('2026-12-01');
+  expect(getByText('01.12.2026 – 31.12.2026')).toBeTruthy();
 });
 
 test('the metric switch is passed to the chart', () => {
@@ -97,7 +117,7 @@ test('lists all seven weekdays with count and hours', () => {
 
 test('lists each shift of the period with times and pay', () => {
   const { container } = render(<Analytics data={data} />);
-  const rows = [...container.querySelectorAll('.shift-row')].map((r) => norm(r.textContent));
+  const rows = [...container.querySelectorAll('.period-shift')].map((r) => norm(r.textContent));
   expect(rows).toHaveLength(2);
   expect(rows[0]).toContain('Di, 01.12.2026');
   expect(rows[0]).toContain('22:00–06:00');

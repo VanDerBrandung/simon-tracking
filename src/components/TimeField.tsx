@@ -10,28 +10,28 @@ type Props = {
 };
 
 /**
- * Native time input. Only valid "HH:MM" values are committed; an empty or
- * invalid value (e.g. iOS "Zurücksetzen") reverts the field to `value`.
+ * Native time input. While typing, only a valid, changed "HH:MM" is committed;
+ * empty or invalid intermediate values are left alone so typing is not
+ * interrupted. On blur an empty or invalid field reverts to `value`.
+ * (No onChange: preact/compat maps it to the input event.)
  */
 export function TimeField({ value, onCommit, id, class: className, 'aria-label': ariaLabel }: Props) {
-  const commitOrRevert = (el: HTMLInputElement) => {
-    const v = el.value;
-    if (parseTime(v) === null) {
-      el.value = value;
-      return;
-    }
-    if (v !== value) onCommit(v);
-  };
+  const valid = (v: string) => parseTime(v) !== null;
 
   return (
     <input
       id={id}
       type="time"
       aria-label={ariaLabel}
-      class={`time-field${className ? ` ${className}` : ''}`}
+      class={`input time-field${className ? ` ${className}` : ''}`}
       value={value}
-      onChange={(e) => commitOrRevert(e.currentTarget)}
-      onBlur={(e) => commitOrRevert(e.currentTarget)}
+      onInput={(e) => {
+        const v = e.currentTarget.value;
+        if (valid(v) && v !== value) onCommit(v);
+      }}
+      onBlur={(e) => {
+        if (!valid(e.currentTarget.value)) e.currentTarget.value = value;
+      }}
     />
   );
 }

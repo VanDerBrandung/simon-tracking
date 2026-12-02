@@ -22,6 +22,13 @@ function formatTick(metric: Metric, v: number): string {
   return metric === 'cents' ? `${Math.round(v / 100)} €` : formatMinutesAsHours(v);
 }
 
+/** Y-axis step in minutes: a "nice" whole number of hours giving at most four intervals. */
+export function hourStepMinutes(maxMinutes: number): number {
+  const maxHours = maxMinutes / 60;
+  const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((h) => maxHours / h <= 4) ?? 1000;
+  return step * 60;
+}
+
 export function HoursChart({ buckets, metric }: { buckets: Bucket[]; metric: Metric }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const chart = useRef<Chart<'bar'> | null>(null);
@@ -78,7 +85,11 @@ export function HoursChart({ buckets, metric }: { buckets: Bucket[]; metric: Met
     const c = chart.current;
     if (!c) return;
     c.data.labels = buckets.map((b) => b.label);
-    c.data.datasets[0].data = buckets.map((b) => b[metric]);
+    const values = buckets.map((b) => b[metric]);
+    c.data.datasets[0].data = values;
+    // Hours: whole-hour ticks (3,33 h would be unreadable). Euros: automatic.
+    const y = c.options.scales!.y as { ticks: { stepSize?: number } };
+    y.ticks.stepSize = metric === 'minutes' ? hourStepMinutes(Math.max(0, ...values)) : undefined;
     c.update('none');
   });
 

@@ -20,15 +20,24 @@ test('renders a native time input with the value', () => {
 
 test('commits a valid time', () => {
   const { input, onCommit } = setup();
-  fireEvent.change(input, { target: { value: '05:30' } });
+  fireEvent.input(input, { target: { value: '05:30' } });
   expect(onCommit).toHaveBeenCalledWith('05:30');
 });
 
-test('a cleared input is not committed and reverts to the previous time', () => {
+test('the unchanged value is not committed again', () => {
   const { input, onCommit } = setup();
-  fireEvent.change(input, { target: { value: '' } });
+  fireEvent.input(input, { target: { value: '22:00' } });
   expect(onCommit).not.toHaveBeenCalled();
+});
+
+test('an emptied input is ignored while typing and reverts on blur without committing', () => {
+  const { input, onCommit } = setup();
+  fireEvent.input(input, { target: { value: '' } });
+  expect(onCommit).not.toHaveBeenCalled();
+  expect(input.value).toBe('');
+  fireEvent.blur(input);
   expect(input.value).toBe('22:00');
+  expect(onCommit).not.toHaveBeenCalled();
 });
 
 test('reverts on blur when left empty', () => {

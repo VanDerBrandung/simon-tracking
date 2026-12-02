@@ -81,7 +81,6 @@ h1, h2, p { margin: 0; }
 .entry-line .name { font-size: 16px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entry-line .amount { font-size: 17px; }
 .entry-line.second { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
-.entry-line.times-row { grid-template-columns: auto auto; justify-content: space-between; }
 .entry-line.weekday-row { grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: 12px; min-height: 44px; padding: 0 16px; }
 .entry-line.weekday-row .count { font-variant-numeric: tabular-nums; color: var(--muted); }
 .entry-line.shift-row { padding: 12px 16px; gap: 12px; }
@@ -89,9 +88,8 @@ h1, h2, p { margin: 0; }
 .entry-line.sum .name, .entry-line.sum .hours { font-size: 14px; font-weight: 600; color: var(--muted); }
 .entry-line.sum .amount { font-size: 15px; }
 .check-label { margin-left: 8px; padding: 2px 6px; border-radius: 6px; background: var(--surface-2); color: #e8a39a; font-size: 11px; font-weight: 600; vertical-align: 2px; }
-.times { display: inline-flex; align-items: center; gap: 8px; color: var(--icon-muted); }
-.times .time-field { width: 104px; height: 44px; border: 0; border-radius: 10px; background: var(--surface-2); color: var(--text); padding: 0 8px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
-.time-field::-webkit-date-and-time-value { text-align: center; }
+.time-field::-webkit-date-and-time-value { text-align: left; }
+.time-field, .date-field { appearance: none; -webkit-appearance: none; min-width: 0; text-align: left; }
 .time-field::-webkit-calendar-picker-indicator { display: none; }
 .hours { min-width: 52px; text-align: right; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .time-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -150,5 +148,5 @@ h1, h2, p { margin: 0; }
 .month-head small { font-size: 13px; }
 .date-field { min-height: 48px; }
 .total-card .label { font-size: 12px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: #5f5e5b; }
-.total-card .check-label { align-self: flex-start; margin-left: 0; }
+.total-card small.check-label { align-self: flex-start; margin-left: 0; padding: 4px 10px; font-size: 13px; font-weight: 600; color: #f2b8b0; background: var(--bg); }
 .secondary-button.danger-text { color: #e8a39a; border-color: #e8a39a; }

@@ -20,15 +20,30 @@ test('renders a native date input with the value', () => {
 
 test('commits a valid date', () => {
   const { input, onCommit } = setup();
-  fireEvent.change(input, { target: { value: '2026-12-05' } });
+  fireEvent.input(input, { target: { value: '2026-12-05' } });
   expect(onCommit).toHaveBeenCalledWith('2026-12-05');
 });
 
-test('a cleared input is not committed and reverts', () => {
+test('an emptied input is ignored while typing and reverts on blur without committing', () => {
   const { input, onCommit } = setup();
-  fireEvent.change(input, { target: { value: '' } });
+  fireEvent.input(input, { target: { value: '' } });
   expect(onCommit).not.toHaveBeenCalled();
+  expect(input.value).toBe('');
+  fireEvent.blur(input);
   expect(input.value).toBe('2026-12-01');
+  expect(onCommit).not.toHaveBeenCalled();
+});
+
+test('intermediate invalid values are not committed and do not reset the field', () => {
+  const { input, onCommit } = setup();
+  fireEvent.input(input, { target: { value: '' } });
+  expect(input.value).toBe('');
+  fireEvent.input(input, { target: { value: '0002-11-15' } });
+  expect(input.value).toBe('0002-11-15');
+  expect(onCommit).not.toHaveBeenCalled();
+  fireEvent.input(input, { target: { value: '2025-11-15' } });
+  expect(onCommit).toHaveBeenCalledTimes(1);
+  expect(onCommit).toHaveBeenCalledWith('2025-11-15');
 });
 
 test('blur with an empty value reverts', () => {

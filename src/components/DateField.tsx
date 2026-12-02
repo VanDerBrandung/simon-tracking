@@ -10,19 +10,12 @@ type Props = {
 };
 
 /**
- * Native date input. Only real dates are committed; an empty or invalid
- * value reverts the field to `value`.
+ * Native date input. While typing, only a valid, changed date is committed;
+ * empty or invalid intermediate values (e.g. year "0002") are left alone so
+ * typing is not interrupted. On blur an empty or invalid field reverts to
+ * `value`. (No onChange: preact/compat maps it to the input event.)
  */
 export function DateField({ value, onCommit, id, class: className, 'aria-label': ariaLabel }: Props) {
-  const commitOrRevert = (el: HTMLInputElement) => {
-    const v = el.value;
-    if (!isIsoDate(v)) {
-      el.value = value;
-      return;
-    }
-    if (v !== value) onCommit(v);
-  };
-
   return (
     <input
       id={id}
@@ -30,8 +23,13 @@ export function DateField({ value, onCommit, id, class: className, 'aria-label':
       aria-label={ariaLabel}
       class={`input date-field${className ? ` ${className}` : ''}`}
       value={value}
-      onChange={(e) => commitOrRevert(e.currentTarget)}
-      onBlur={(e) => commitOrRevert(e.currentTarget)}
+      onInput={(e) => {
+        const v = e.currentTarget.value;
+        if (isIsoDate(v) && v !== value) onCommit(v);
+      }}
+      onBlur={(e) => {
+        if (!isIsoDate(e.currentTarget.value)) e.currentTarget.value = value;
+      }}
     />
   );
 }
