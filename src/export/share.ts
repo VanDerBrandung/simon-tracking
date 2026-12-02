@@ -8,7 +8,9 @@ export async function shareOrDownload(blob: Blob, fileName: string): Promise<Sha
       await navigator.share({ files: [file], title: fileName });
       return 'shared';
     } catch (err) {
-      if ((err as Error).name === 'AbortError') return 'cancelled';
+      // InvalidStateError: a share sheet is already open (second tap); never fake a backup with a download.
+      const name = (err as Error).name;
+      if (name === 'AbortError' || name === 'InvalidStateError') return 'cancelled';
       // other errors: fall back to download
     }
   }

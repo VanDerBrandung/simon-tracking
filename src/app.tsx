@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'preact/compat';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { addShift, deleteShift, newDraft, updateShift } from './domain/actions';
 import { saveBackup } from './export/backupFile';
 import { useAppData } from './storage/useAppData';
@@ -18,6 +18,7 @@ export function App() {
   const [view, setView] = useState<View>({ tab: 'shifts' });
   // Re-render the shift list after a backup so the reminder disappears.
   const [, setBackupTick] = useState(0);
+  const backingUp = useRef(false);
   const backToList = () => setView({ tab: 'shifts' });
 
   if ('screen' in view) {
@@ -59,11 +60,16 @@ export function App() {
           onNew={() => setView({ screen: 'shift', id: null })}
           onOpen={(id) => setView({ screen: 'shift', id })}
           onBackup={() => {
+            if (backingUp.current) return;
+            backingUp.current = true;
             saveBackup(data)
               .then((saved) => {
                 if (saved) setBackupTick((n) => n + 1);
               })
-              .catch((err: Error) => alert(`Backup fehlgeschlagen: ${err.message}`));
+              .catch((err: Error) => alert(`Backup fehlgeschlagen: ${err.message}`))
+              .finally(() => {
+                backingUp.current = false;
+              });
           }}
         />
       ) : tab === 'settings' ? (

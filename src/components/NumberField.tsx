@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 
 type Props = {
   id?: string;
@@ -18,6 +18,7 @@ export function NumberField({ value, format, parse, onCommit, class: className, 
   const [text, setText] = useState(() => format(value));
   const [editing, setEditing] = useState(false);
   const [invalid, setInvalid] = useState(false);
+  const valueAtFocus = useRef(value);
 
   useEffect(() => {
     if (!editing) {
@@ -37,6 +38,7 @@ export function NumberField({ value, format, parse, onCommit, class: className, 
       aria-invalid={invalid ? 'true' : 'false'}
       value={text}
       onFocus={(e) => {
+        valueAtFocus.current = value;
         setEditing(true);
         e.currentTarget.select();
       }}
@@ -48,9 +50,15 @@ export function NumberField({ value, format, parse, onCommit, class: className, 
         setInvalid(parsed === null && raw.trim() !== '');
         if (parsed !== null) onCommit(parsed);
       }}
-      onBlur={() => {
+      onBlur={(e) => {
+        let final = value;
+        // An emptied field would otherwise leave the last keystroke's value ("25" -> "2" -> "") behind.
+        if (e.currentTarget.value.trim() === '' && value !== valueAtFocus.current) {
+          final = valueAtFocus.current;
+          onCommit(final);
+        }
         setEditing(false);
-        setText(format(value));
+        setText(format(final));
         setInvalid(false);
       }}
     />

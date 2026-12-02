@@ -33,3 +33,11 @@ test('reports a cancelled share sheet without throwing', async () => {
   Object.assign(navigator, { canShare: () => true, share: vi.fn().mockRejectedValue(abort) });
   await expect(shareOrDownload(blob, 'a.csv')).resolves.toBe('cancelled');
 });
+
+test('a second tap while the sheet is open (InvalidStateError) counts as cancelled and does not download', async () => {
+  const invalid = Object.assign(new Error('already sharing'), { name: 'InvalidStateError' });
+  Object.assign(navigator, { canShare: () => true, share: vi.fn().mockRejectedValue(invalid) });
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  await expect(shareOrDownload(blob, 'a.csv')).resolves.toBe('cancelled');
+  expect(click).not.toHaveBeenCalled();
+});

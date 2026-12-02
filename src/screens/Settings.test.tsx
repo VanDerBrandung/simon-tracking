@@ -56,3 +56,17 @@ test('the rate field shows the rate of an imported backup', async () => {
   fireEvent.click(getByRole('button', { name: 'Importieren' }));
   await waitFor(() => expect(norm((getByLabelText('Stundenlohn') as HTMLInputElement).value)).toBe('30,00 €'));
 });
+
+test('deleting the rate with backspace and leaving the field keeps the stored rate', () => {
+  function Live() {
+    const [d, update] = useAppData();
+    return <Settings data={d} update={update} />;
+  }
+  const { getByLabelText } = render(<Live />);
+  const input = getByLabelText('Stundenlohn') as HTMLInputElement;
+  fireEvent.focus(input);
+  for (const raw of ['25,0', '25', '2', '']) fireEvent.input(input, { target: { value: raw } });
+  fireEvent.blur(input);
+  expect(JSON.parse(localStorage.getItem('stundenbuch:v1')!).settings.hourlyRateCents).toBe(2500);
+  expect(norm(input.value)).toBe('25,00 €');
+});

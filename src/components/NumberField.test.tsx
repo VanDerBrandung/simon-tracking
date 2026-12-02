@@ -52,3 +52,38 @@ test('reflects external value changes when not editing', () => {
   rerender(<NumberField value={8.5} format={formatHours} parse={parseDecimal} onCommit={onCommit} aria-label="Stunden" />);
   expect((getByLabelText('Stunden') as HTMLInputElement).value).toBe('8,5');
 });
+
+function steppedDelete(onCommit: (n: number) => void, input: HTMLInputElement) {
+  fireEvent.focus(input);
+  for (const raw of ['25,0', '25', '2', '']) fireEvent.input(input, { target: { value: raw } });
+  fireEvent.blur(input);
+  return onCommit;
+}
+
+test('an emptied field is restored to the value at focus on blur', () => {
+  function Rate() {
+    const [v, setV] = useState(25);
+    return <NumberField value={v} format={formatHours} parse={parseDecimal} onCommit={(n) => { onCommit(n); setV(n); }} aria-label="Stunden" />;
+  }
+  const onCommit = vi.fn();
+  const input = render(<Rate />).getByLabelText('Stunden') as HTMLInputElement;
+  steppedDelete(onCommit, input);
+  expect(onCommit).toHaveBeenLastCalledWith(25);
+  expect(input.value).toBe('25');
+});
+
+test('blur on an untouched empty-free field does not commit again', () => {
+  const { input, onCommit } = setup(8);
+  fireEvent.focus(input);
+  fireEvent.blur(input);
+  expect(onCommit).not.toHaveBeenCalled();
+});
+
+test('a new valid value still commits live and survives blur', () => {
+  const { input, onCommit } = setup(8);
+  fireEvent.focus(input);
+  fireEvent.input(input, { target: { value: '9' } });
+  expect(onCommit).toHaveBeenLastCalledWith(9);
+  fireEvent.blur(input);
+  expect(onCommit).toHaveBeenCalledTimes(1);
+});
