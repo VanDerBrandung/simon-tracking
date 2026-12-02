@@ -29,7 +29,20 @@ test('a failing save alerts and still returns the new data', () => {
     throw new Error('quota');
   });
   const { result } = renderHook(() => useAppData());
-  act(() => result.current[1]((d) => setHourlyRate(d, 3000)));
+  act(() => { result.current[1]((d) => setHourlyRate(d, 3000)); });
   expect(alertSpy).toHaveBeenCalledWith(expect.stringMatching(/Speichern fehlgeschlagen/));
   expect(result.current[0].settings.hourlyRateCents).toBe(3000);
+});
+
+test('update reports whether the change was saved', () => {
+  vi.stubGlobal('alert', vi.fn());
+  const { result } = renderHook(() => useAppData());
+  let ok: boolean | undefined;
+  act(() => { ok = result.current[1]((d) => setHourlyRate(d, 3000)); });
+  expect(ok).toBe(true);
+  act(() => { ok = result.current[1]((d) => d); });
+  expect(ok).toBe(true);
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+  act(() => { ok = result.current[1]((d) => setHourlyRate(d, 3500)); });
+  expect(ok).toBe(false);
 });

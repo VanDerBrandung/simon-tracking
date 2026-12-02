@@ -61,9 +61,10 @@ export function BackupPanel({ data, update }: { data: AppData; update: Update })
   function confirmImport() {
     if (!incoming) return;
     const backupData = incoming;
-    update((d) => mergeBackup(d, backupData).data);
+    const saved = update((d) => mergeBackup(d, backupData).data);
     setIncoming(null);
-    setMessage({ kind: 'info', text: 'Backup importiert.' });
+    // update() already alerted when saving failed; don't claim success on top of that.
+    if (saved) setMessage({ kind: 'info', text: 'Backup importiert.' });
   }
 
   // Recomputed on every render, so it stays correct if the data changes before confirming.

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { STORAGE_KEY, loadData, saveData } from './store';
 import { addShift, emptyData } from '../domain/actions';
 
@@ -15,6 +15,9 @@ class MemoryStorage implements Storage {
 
 let storage: MemoryStorage;
 beforeEach(() => { storage = new MemoryStorage(); });
+afterEach(() => vi.restoreAllMocks());
+// Every start happens at a later time, so each copy would get its own key.
+const tick = () => { let t = 1_700_000_000_000; vi.spyOn(Date, 'now').mockImplementation(() => (t += 1000)); };
 
 test('storage key', () => {
   expect(STORAGE_KEY).toBe('stundenbuch:v1');
@@ -46,4 +49,22 @@ describe('unreadable data', () => {
     expect(keys).toHaveLength(1);
     expect(storage.getItem(keys[0])).toBe(raw);
   });
+});
+
+test('unreadable data is copied only once across repeated starts', () => {
+  tick();
+  storage.setItem(STORAGE_KEY, '{not json');
+  loadData(storage);
+  loadData(storage);
+  loadData(storage);
+  expect(storage.keys().filter((k) => k.startsWith('stundenbuch:v1:corrupt-'))).toHaveLength(1);
+});
+
+test('a different unreadable content still gets its own copy', () => {
+  tick();
+  storage.setItem(STORAGE_KEY, '{not json');
+  loadData(storage);
+  storage.setItem(STORAGE_KEY, '{"version":2}');
+  loadData(storage);
+  expect(storage.keys().filter((k) => k.startsWith('stundenbuch:v1:corrupt-'))).toHaveLength(2);
 });

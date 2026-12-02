@@ -14,6 +14,14 @@ function isAppData(value: unknown): value is AppData {
   );
 }
 
+function hasCorruptCopy(storage: Storage, raw: string): boolean {
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (key?.startsWith(`${STORAGE_KEY}:corrupt-`) && storage.getItem(key) === raw) return true;
+  }
+  return false;
+}
+
 /** Loads stored data. Unreadable data is copied to a corrupt key instead of being silently discarded. */
 export function loadData(storage: Storage = localStorage): AppData {
   const raw = storage.getItem(STORAGE_KEY);
@@ -25,7 +33,8 @@ export function loadData(storage: Storage = localStorage): AppData {
     // fall through to the corrupt copy
   }
   try {
-    storage.setItem(`${STORAGE_KEY}:corrupt-${Date.now()}`, raw);
+    // The same unreadable data stays under STORAGE_KEY until the next save: copy it only once.
+    if (!hasCorruptCopy(storage, raw)) storage.setItem(`${STORAGE_KEY}:corrupt-${Date.now()}`, raw);
   } catch {
     // no room for the copy: the original stays under STORAGE_KEY until the next save
   }

@@ -124,3 +124,22 @@ test('hints talk about shifts and the hourly rate', () => {
   expect(text).toMatch(/Schichten und den Stundenlohn/);
   expect(text).not.toMatch(/Team|Positionen/);
 });
+
+test('confirms the import only when it was saved', async () => {
+  const update = vi.fn().mockReturnValue(true);
+  const { getByLabelText, findByText, getByRole, findByRole } = render(<BackupPanel data={local} update={update} />);
+  pick(getByLabelText('Backup-Datei auswählen') as HTMLInputElement, createBackup(incoming, new Date()));
+  await findByText(/1 neue Schicht/);
+  fireEvent.click(getByRole('button', { name: 'Importieren' }));
+  expect((await findByRole('status')).textContent).toBe('Backup importiert.');
+});
+
+test('no success message when saving the import failed', async () => {
+  const update = vi.fn().mockReturnValue(false);
+  const { getByLabelText, findByText, getByRole, queryByText } = render(<BackupPanel data={local} update={update} />);
+  pick(getByLabelText('Backup-Datei auswählen') as HTMLInputElement, createBackup(incoming, new Date()));
+  await findByText(/1 neue Schicht/);
+  fireEvent.click(getByRole('button', { name: 'Importieren' }));
+  expect(update).toHaveBeenCalledTimes(1);
+  expect(queryByText('Backup importiert.')).toBeNull();
+});
