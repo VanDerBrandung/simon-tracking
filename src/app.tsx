@@ -4,6 +4,7 @@ import { saveBackup } from './export/backupFile';
 import { useAppData } from './storage/useAppData';
 import { TabBar, type Tab } from './components/TabBar';
 import { ShiftForm } from './screens/ShiftForm';
+import { Settings } from './screens/Settings';
 import { ShiftList } from './screens/ShiftList';
 
 type View = { tab: Tab } | { screen: 'shift'; id: string | null };
@@ -61,6 +62,8 @@ export function App() {
               .catch((err: Error) => alert(`Backup fehlgeschlagen: ${err.message}`));
           }}
         />
+      ) : tab === 'settings' ? (
+        <Settings data={data} update={update} />
       ) : (
         <div class="scroll" />
       )}
