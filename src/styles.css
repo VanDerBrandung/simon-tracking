@@ -140,3 +140,12 @@ h1, h2, p { margin: 0; }
 .form-error { color: #e8a39a; font-size: 14px; padding: 0 4px; }
 .form-info { color: var(--text); font-size: 14px; padding: 0 4px; }
 .backup-last { font-size: 14px; font-weight: 600; padding: 0 4px; }
+
+.month { display: flex; flex-direction: column; gap: 10px; }
+.month-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 4px; }
+.month-head h2 { padding: 0; }
+.month-head small { font-size: 13px; }
+.date-field { min-height: 48px; }
+.total-card .label { font-size: 12px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: #5f5e5b; }
+.total-card .check-label { align-self: flex-start; margin-left: 0; }
+.secondary-button.danger-text { color: #e8a39a; border-color: #e8a39a; }
