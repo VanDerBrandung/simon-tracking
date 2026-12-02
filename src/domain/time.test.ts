@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { durationMinutes, formatMinutesAsHours, needsCheck, parseTime } from './time';
+import { durationMinutes, formatMinutesAsHours, parseTime } from './time';
 
 describe('parseTime', () => {
   test('parses HH:MM to minutes', () => {
@@ -22,14 +22,11 @@ describe('durationMinutes', () => {
   test('handles same-day shifts', () => {
     expect(durationMinutes('18:30', '23:15')).toBe(285);
   });
-  test('equal start and end is zero and needs a check', () => {
+  test('equal start and end is zero', () => {
     expect(durationMinutes('22:00', '22:00')).toBe(0);
-    expect(needsCheck('22:00', '22:00')).toBe(true);
-    expect(needsCheck('22:00', '06:00')).toBe(false);
   });
-  test('invalid times yield zero and need a check', () => {
+  test('invalid times yield zero', () => {
     expect(durationMinutes('', '06:00')).toBe(0);
-    expect(needsCheck('', '06:00')).toBe(true);
   });
 });
 

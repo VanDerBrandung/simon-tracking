@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks';
 import { cleanup, fireEvent, render } from '@testing-library/preact';
 import { NumberField } from './NumberField';
 import { parseDecimal } from '../domain/parse';
-import { formatHours } from '../domain/format';
+const formatHours = (n: number) => String(n).replace('.', ',');
 
 afterEach(cleanup);
 

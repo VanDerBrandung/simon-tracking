@@ -14,11 +14,6 @@ export function durationMinutes(start: string, end: string): number {
   return (b - a + 1440) % 1440;
 }
 
-/** True when the entry has no usable duration ("Zeit prüfen"). */
-export function needsCheck(start: string, end: string): boolean {
-  return durationMinutes(start, end) === 0;
-}
-
 /** 465 -> "7,75", 480 -> "8". */
 export function formatMinutesAsHours(min: number): string {
   const hours = Math.round((min / 60) * 100) / 100;

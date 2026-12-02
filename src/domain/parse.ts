@@ -9,8 +9,3 @@ export function parseDecimal(input: string): number | null {
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
-/** Parses a euro amount into integer cents. */
-export function parseEuroToCents(input: string): number | null {
-  const value = parseDecimal(input);
-  return value === null ? null : Math.round(value * 100);
-}

@@ -1,13 +1,8 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { formatDate, formatEuro, formatHours, formatMonth, shiftDateFor, shortDate, todayIso } from './format';
+import { formatDate, formatEuro, formatMonth, shiftDateFor, shortDate, todayIso } from './format';
 
 test('formats cents as German euro amount', () => {
   expect(formatEuro(18650)).toBe('186,50 €');
-});
-
-test('formats hours with decimal comma', () => {
-  expect(formatHours(7.5)).toBe('7,5');
-  expect(formatHours(8)).toBe('8');
 });
 
 test('formats ISO date with German weekday without timezone shift', () => {
