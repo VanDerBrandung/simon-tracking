@@ -4,11 +4,10 @@ import { useState } from 'preact/hooks';
 import { cleanup, fireEvent, render } from '@testing-library/preact';
 import { NumberField } from './NumberField';
 import { parseDecimal } from '../domain/parse';
+import { formatHours } from '../domain/format';
 
 afterEach(cleanup);
 
-const hoursFmt = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
-const formatHours = (hours: number) => hoursFmt.format(hours);
 
 function setup(value = 8) {
   const onCommit = vi.fn();
