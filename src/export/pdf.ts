@@ -1,4 +1,5 @@
 import type { Analysis } from '../domain/analytics';
+import { perGuestOf } from '../domain/actions';
 import { formatEuro, shortDate } from '../domain/format';
 import { shiftMinutes, shiftPay } from '../domain/pay';
 import { formatMinutesAsHours } from '../domain/time';
@@ -36,21 +37,25 @@ export async function analysisToPdf(a: Analysis): Promise<Blob> {
   autoTable(doc, {
     startY: 50,
     margin: { left: 20, right: 20 },
-    head: [['Datum', 'Zeit', 'Stunden', 'Stundenlohn', 'Gehalt']],
-    body: a.shifts.map((s) => [
-      shortDate(s.date),
-      `${s.start}–${s.end}`,
-      formatMinutesAsHours(shiftMinutes(s)),
-      euro(s.rateCents),
-      euro(shiftPay(s)),
-    ]),
-    foot: [['Summe', '', formatMinutesAsHours(a.minutes), '', euro(a.cents)]],
+    head: [['Datum', 'Zeit', 'Stunden', 'Stundenlohn', 'Gehalt', 'Pro Kopf']],
+    body: a.shifts.map((s) => {
+      const perGuest = perGuestOf(s);
+      return [
+        shortDate(s.date),
+        `${s.start}–${s.end}`,
+        formatMinutesAsHours(shiftMinutes(s)),
+        euro(s.rateCents),
+        euro(shiftPay(s)),
+        perGuest === null ? '' : euro(perGuest),
+      ];
+    }),
+    foot: [['Summe', '', formatMinutesAsHours(a.minutes), '', euro(a.cents), a.perGuest === null ? '' : `Ø ${euro(a.perGuest)}`]],
     showFoot: 'lastPage',
     theme: 'plain',
     styles: { font: 'helvetica', fontSize: 11, textColor: 20, cellPadding: 2.5 },
     headStyles: { fontStyle: 'bold', lineWidth: { bottom: 0.4 }, lineColor: 20 },
     footStyles: { fontStyle: 'bold', lineWidth: { top: 0.4 }, lineColor: 20 },
-    columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
+    columnStyles: { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' } },
     didParseCell: (data) => {
       if (data.section !== 'body' && data.column.index > 1) data.cell.styles.halign = 'right';
     },
