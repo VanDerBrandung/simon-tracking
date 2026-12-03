@@ -281,3 +281,19 @@ describe('reminder rule', () => {
     expect(backupDue('garbage', now, true)).toBe(true);
   });
 });
+
+describe('mergeBackup with per-guest values', () => {
+  const local = (shifts: Shift[]): AppData => ({ version: 1, settings: { hourlyRateCents: 2500, updatedAt: null }, shifts });
+  test('a newer incoming shift sets the value', () => {
+    const { data } = mergeBackup(local([shift()]), local([shift({ perGuestCents: 3850, updatedAt: '2026-12-02T10:00:00.000Z' })]));
+    expect(data.shifts[0].perGuestCents).toBe(3850);
+  });
+  test('a newer incoming shift clears the value', () => {
+    const { data } = mergeBackup(local([shift({ perGuestCents: 3850 })]), local([shift({ perGuestCents: null, updatedAt: '2026-12-02T10:00:00.000Z' })]));
+    expect(data.shifts[0].perGuestCents).toBeNull();
+  });
+  test('an older incoming shift does not overwrite the local value', () => {
+    const { data } = mergeBackup(local([shift({ perGuestCents: 3850, updatedAt: '2026-12-02T10:00:00.000Z' })]), local([shift({ perGuestCents: 1000 })]));
+    expect(data.shifts[0].perGuestCents).toBe(3850);
+  });
+});

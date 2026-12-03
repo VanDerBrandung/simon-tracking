@@ -12,6 +12,7 @@ const TEXT = '#E7E5E0';
 const MUTED = '#9A9893';
 const GRID = '#262626';
 const FONT = "Montserrat, Jost, 'Avenir Next', system-ui, sans-serif";
+const EMPTY_PER_GUEST_MAX = 5000; // 50 €: y-axis range when no bucket has a per-guest value
 
 function formatValue(metric: Metric, v: number): string {
   if (metric === 'perGuest') return formatPerGuest(v);
@@ -70,6 +71,8 @@ export function HoursChart({ buckets, metric }: { buckets: Bucket[]; metric: Met
             titleFont: { family: FONT, weight: 600 },
             bodyFont: { family: FONT },
             displayColors: false,
+            // Chart.js still picks a null bar on tap (mode 'index'); an empty bucket must not read as 0 €.
+            filter: (item) => item.raw != null,
             callbacks: { label: (item) => formatValue(metricRef.current, Number(item.raw)) },
           },
         },
@@ -90,15 +93,18 @@ export function HoursChart({ buckets, metric }: { buckets: Bucket[]; metric: Met
     const values = buckets.map((b) => b[metric]);
     c.data.datasets[0].data = values;
     // Hours: whole-hour ticks (3,33 h would be unreadable). Euros: automatic.
-    const y = c.options.scales!.y as { ticks: { stepSize?: number } };
+    const y = c.options.scales!.y as { suggestedMax?: number; ticks: { stepSize?: number } };
     y.ticks.stepSize = metric === 'minutes' ? hourStepMinutes(Math.max(0, ...values.map((v) => v ?? 0))) : undefined;
+    // Without any per-guest value Chart.js would use 0..1 cents, i.e. a column of "0 €" ticks.
+    y.suggestedMax = metric === 'perGuest' && values.every((v) => v === null) ? EMPTY_PER_GUEST_MAX : undefined;
     c.update('none');
   });
 
   const summary = buckets
     .flatMap((b) => {
       const v = b[metric];
-      return v !== null && v > 0 ? [`${b.label}: ${formatValue(metric, v)}`] : [];
+      // Hours and pay: empty buckets are 0 and skipped. Per guest: null is empty, a real 0 € counts.
+      return v !== null && (metric === 'perGuest' || v > 0) ? [`${b.label}: ${formatValue(metric, v)}`] : [];
     })
     .join(', ');
 

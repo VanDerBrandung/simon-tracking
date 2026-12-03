@@ -148,3 +148,13 @@ test('a cleared Pro Kopf is saved as null and does not change pay', () => {
   fireEvent.click(getByRole('button', { name: 'Speichern' }));
   expect(onSave).toHaveBeenCalledWith({ ...draft, perGuestCents: null });
 });
+
+test('invalid text in Pro Kopf keeps the last valid value and shows it again on blur', () => {
+  const { field, getByRole, onSave } = setup({ isNew: false, initial: { ...draft, perGuestCents: 3850 } });
+  fireEvent.focus(field('Pro Kopf'));
+  fireEvent.input(field('Pro Kopf'), { target: { value: 'abc' } });
+  fireEvent.click(getByRole('button', { name: 'Speichern' }));
+  expect(onSave).toHaveBeenCalledWith({ ...draft, perGuestCents: 3850 });
+  fireEvent.blur(field('Pro Kopf'));
+  expect(norm(field('Pro Kopf').value)).toBe('38,50 €');
+});

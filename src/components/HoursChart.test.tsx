@@ -103,3 +103,24 @@ test('per guest: buckets without a value have no bar and are left out of the ari
   expect(chart().options.scales.y.ticks.stepSize).toBeUndefined();
   expect(norm(getByRole('img').getAttribute('aria-label'))).toBe('01.12.: 38,50 € p. P.');
 });
+
+test('per guest: tapping an empty column shows no 0 € tooltip', () => {
+  render(<HoursChart buckets={[bucket('01.12.', 480, 0, null)]} metric="perGuest" />);
+  const filter = (chart().options.plugins.tooltip as unknown as { filter: (i: { raw: unknown }) => boolean }).filter;
+  expect(filter({ raw: null })).toBe(false);
+  expect(filter({ raw: 3850 })).toBe(true);
+  expect(filter({ raw: 0 })).toBe(true);
+});
+
+test('per guest without any value: the y-axis gets a euro range instead of repeated 0 € ticks', () => {
+  const { rerender } = render(<HoursChart buckets={[bucket('01.12.', 480, 0, null), bucket('02.12.', 0, 0, null)]} metric="perGuest" />);
+  const y = () => chart().options.scales.y as unknown as { suggestedMax?: number };
+  expect(y().suggestedMax).toBe(5000);
+  rerender(<HoursChart buckets={[bucket('01.12.', 480, 0, 3850)]} metric="perGuest" />);
+  expect(y().suggestedMax).toBeUndefined();
+});
+
+test('per guest: a real 0 € value is listed in the aria-label', () => {
+  const { getByRole } = render(<HoursChart buckets={[bucket('01.12.', 480, 0, 0), bucket('02.12.', 480, 0, null)]} metric="perGuest" />);
+  expect(norm(getByRole('img').getAttribute('aria-label'))).toBe('01.12.: 0,00 € p. P.');
+});
