@@ -98,7 +98,7 @@ test('the aria-label lists only non-empty buckets', () => {
 test('per guest: buckets without a value have no bar and are left out of the aria-label', () => {
   const { getByRole } = render(<HoursChart buckets={[bucket('01.12.', 480, 0, 3850), bucket('02.12.', 480, 0, null)]} metric="perGuest" />);
   expect(chart().data.datasets[0].data).toEqual([3850, null]);
-  expect(chart().options.plugins.tooltip.callbacks.label({ raw: 3850 })).toMatch(/^38,50\s€ p\. P\.$/);
+  expect(chart().options.plugins.tooltip.callbacks.label({ raw: 3850 })).toMatch(/^38,50\s€\sp\.\sP\.$/);
   expect(chart().options.scales.y.ticks.callback(4000)).toMatch(/^40\s€$/);
   expect(chart().options.scales.y.ticks.stepSize).toBeUndefined();
   expect(norm(getByRole('img').getAttribute('aria-label'))).toBe('01.12.: 38,50 € p. P.');

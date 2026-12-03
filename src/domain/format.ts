@@ -40,9 +40,9 @@ export function shiftDateFor(now: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/** 3850 → "38,50 € p. P." */
+/** 3850 → "38,50 € p. P." with non-breaking spaces, so a narrow line never splits the value. */
 export function formatPerGuest(cents: number): string {
-  return `${formatEuro(cents)} p. P.`;
+  return `${formatEuro(cents)} p. P.`;
 }
 
 /** Suffix for a shift's detail line: " · 38,50 € p. P.", or "" without a value. */

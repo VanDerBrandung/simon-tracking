@@ -41,3 +41,7 @@ test('todayIso is the local calendar date, also shortly after midnight', () => {
 test('formats a per-guest value', () => {
   expect(formatPerGuest(3850).replace(/\s/g, ' ')).toBe('38,50 € p. P.');
 });
+
+test('a per-guest value has no breakable spaces', () => {
+  expect(formatPerGuest(3850)).not.toMatch(/ /);
+});
