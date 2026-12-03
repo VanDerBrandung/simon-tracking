@@ -4,6 +4,7 @@ export type Shift = {
   start: string; // "HH:MM", 24h
   end: string; // "HH:MM", may be earlier than start (past midnight)
   rateCents: number; // hourly rate of this shift, integer cents
+  perGuestCents?: number | null; // average revenue per guest from the till, integer cents; null/missing = none
   createdAt: string;
   updatedAt: string;
 };

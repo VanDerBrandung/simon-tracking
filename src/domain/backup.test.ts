@@ -113,6 +113,9 @@ describe('createBackup / parseBackup', () => {
     ['empty id', { id: '' }],
     ['numeric id', { id: 5 }],
     ['missing start', { start: undefined }],
+    ['per-guest value as string', { perGuestCents: '3850' }],
+    ['negative per-guest value', { perGuestCents: -1 }],
+    ['fractional per-guest value', { perGuestCents: 38.5 }],
   ])('rejects a shift with %s', (_name, over) => {
     const r = parseBackup(withShifts([shift(over as unknown as Partial<Shift>)]));
     expect(r.ok).toBe(false);
@@ -140,6 +143,17 @@ describe('createBackup / parseBackup', () => {
     const r = parseBackup(withShifts([], settings));
     expect(r.ok).toBe(false);
     expect(!r.ok && r.error).toMatch(/beschädigte Einträge/);
+  });
+
+  test('per-guest values: missing, null and cents are accepted as they are', () => {
+    const r = parseBackup(withShifts([shift(), shift({ id: 'b', perGuestCents: null }), shift({ id: 'c', perGuestCents: 3850 })]));
+    expect(r.ok && r.data.shifts.map((s) => s.perGuestCents)).toEqual([undefined, null, 3850]);
+  });
+
+  test('a backup with per-guest values round-trips', () => {
+    const d = addShift(sample(), { ...draft, date: '2026-12-03', perGuestCents: 3850 }, T0);
+    const r = parseBackup(createBackup(d, T0));
+    expect(r.ok && r.data).toEqual(d);
   });
 
   test('one bad shift rejects the whole file', () => {

@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'preact/compat';
 import { useRef, useState } from 'preact/hooks';
-import { addShift, deleteShift, newDraft, updateShift } from './domain/actions';
+import { addShift, deleteShift, draftOf, newDraft, updateShift } from './domain/actions';
 import { saveBackup } from './export/backupFile';
 import { useAppData } from './storage/useAppData';
 import { TabBar, type Tab } from './components/TabBar';
@@ -30,7 +30,7 @@ export function App() {
         <div class="screen">
           <ShiftForm
             key={id ?? 'new'}
-            initial={existing ?? newDraft(data, new Date())}
+            initial={existing ? draftOf(existing) : newDraft(data, new Date())}
             isNew={id === null}
             onSave={(draft) => {
               update((d) => (id === null ? addShift(d, draft) : updateShift(d, id, draft)));

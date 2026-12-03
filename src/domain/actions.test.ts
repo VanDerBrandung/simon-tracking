@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   addShift, deleteShift, emptyData, groupByMonth, isIsoDate, isValidDraft, newDraft,
-  setHourlyRate, sortedShifts, updateShift,
+  setHourlyRate, sortedShifts, updateShift, draftOf, perGuestOf,
 } from './actions';
 import type { ShiftDraft } from './actions';
 
@@ -139,5 +139,35 @@ describe('sortedShifts and groupByMonth', () => {
     expect(g.shifts).toHaveLength(2);
     expect(g.minutes).toBe(120);
     expect(g.cents).toBe(2 * 2500);
+  });
+});
+
+describe('per-guest value', () => {
+  test('a new draft has no per-guest value, also after a shift with one', () => {
+    const d = addShift(emptyData(), { ...draft, perGuestCents: 4200 }, t1);
+    expect(perGuestOf(newDraft(d, t2))).toBeNull();
+  });
+  test('addShift stores the value, null when the draft has none', () => {
+    const d = addShift(addShift(emptyData(), { ...draft, perGuestCents: 3850 }, t1), draft, t2);
+    expect(d.shifts.map((s) => s.perGuestCents)).toEqual([3850, null]);
+  });
+  test('updateShift sets and clears the value', () => {
+    let d = addShift(emptyData(), draft, t1);
+    const id = d.shifts[0].id;
+    d = updateShift(d, id, { ...draft, perGuestCents: 3850 }, t2);
+    expect(d.shifts[0].perGuestCents).toBe(3850);
+    d = updateShift(d, id, { ...draftOf(d.shifts[0]), perGuestCents: null }, t2);
+    expect(d.shifts[0].perGuestCents).toBeNull();
+  });
+  test.each([
+    [null, true], [undefined, true], [0, true], [3850, true], [-1, false], [38.5, false], [Number.NaN, false],
+  ])('isValidDraft with perGuestCents %s -> %s', (v, ok) => {
+    expect(isValidDraft({ ...draft, perGuestCents: v as number | null })).toBe(ok);
+  });
+  test('draftOf keeps the shift fields and treats a missing value as null', () => {
+    const d = addShift(emptyData(), draft, t1);
+    const { perGuestCents: _drop, ...legacy } = d.shifts[0];
+    expect(draftOf(legacy)).toEqual({ ...draft, perGuestCents: null });
+    expect(perGuestOf(legacy)).toBeNull();
   });
 });

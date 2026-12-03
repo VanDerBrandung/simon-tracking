@@ -36,10 +36,11 @@ function isTimestamp(v: unknown): v is string {
 /** Returns a copy with known fields only, or null when anything is invalid. */
 function readShift(v: unknown): Shift | null {
   if (!isObj(v)) return null;
-  const { id, date, start, end, rateCents, createdAt, updatedAt } = v;
+  const { id, date, start, end, rateCents, perGuestCents, createdAt, updatedAt } = v;
   if (!isStr(id) || id === '' || !isStr(date) || !isStr(start) || !isStr(end)) return null;
   if (typeof rateCents !== 'number' || !isTimestamp(createdAt) || !isTimestamp(updatedAt)) return null;
-  const draft = { date, start, end, rateCents };
+  if (perGuestCents !== undefined && perGuestCents !== null && typeof perGuestCents !== 'number') return null;
+  const draft = { date, start, end, rateCents, ...(perGuestCents === undefined ? {} : { perGuestCents }) };
   if (!isIsoDate(date) || !isValidDraft(draft)) return null;
   return { id, ...draft, createdAt, updatedAt };
 }
