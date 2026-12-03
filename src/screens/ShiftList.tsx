@@ -1,6 +1,6 @@
 import type { AppData } from '../domain/types';
-import { groupByMonth } from '../domain/actions';
-import { formatDate, formatEuro, formatMonth } from '../domain/format';
+import { groupByMonth, perGuestOf } from '../domain/actions';
+import { formatDate, formatEuro, formatMonth, perGuestSuffix } from '../domain/format';
 import { shiftMinutes, shiftPay } from '../domain/pay';
 import { formatMinutesAsHours } from '../domain/time';
 import { backupDue, daysSince } from '../domain/backup';
@@ -49,7 +49,7 @@ export function ShiftList({ data, onNew, onOpen, onBackup }: Props) {
                   <button type="button" class="shift-card" onClick={() => onOpen(s.id)}>
                     <span class="shift-main">
                       <strong>{formatDate(s.date)}</strong>
-                      <small>{s.start}–{s.end} · {formatMinutesAsHours(shiftMinutes(s))} Std.</small>
+                      <small>{s.start}–{s.end} · {formatMinutesAsHours(shiftMinutes(s))} Std.{perGuestSuffix(perGuestOf(s))}</small>
                     </span>
                     <span class="amount">{formatEuro(shiftPay(s))}</span>
                     <ChevronIcon />

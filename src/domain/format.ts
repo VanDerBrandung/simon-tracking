@@ -39,3 +39,13 @@ export function shiftDateFor(now: Date): string {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getHours() < 12 ? 1 : 0));
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+/** 3850 → "38,50 € p. P." */
+export function formatPerGuest(cents: number): string {
+  return `${formatEuro(cents)} p. P.`;
+}
+
+/** Suffix for a shift's detail line: " · 38,50 € p. P.", or "" without a value. */
+export function perGuestSuffix(cents: number | null): string {
+  return cents === null ? '' : ` · ${formatPerGuest(cents)}`;
+}

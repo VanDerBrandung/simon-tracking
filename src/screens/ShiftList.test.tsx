@@ -77,3 +77,10 @@ test('does not remind when there is nothing to lose', () => {
   expect(queryByText('Noch kein Backup')).toBeNull();
   expect(queryByText('Jetzt sichern')).toBeNull();
 });
+
+test('a card shows the per-guest value only when there is one', () => {
+  const { container } = renderList(data([{ ...shift('a', '2026-12-01', '22:00', '06:00'), perGuestCents: 3850 }, shift('b', '2026-12-02', '22:00', '06:00')]));
+  const cards = [...container.querySelectorAll('.shift-card')].map((c) => norm(c.textContent));
+  expect(cards[1]).toContain('22:00–06:00 · 8 Std. · 38,50 € p. P.');
+  expect(cards[0]).not.toContain('p. P.');
+});

@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { formatDate, formatEuro, formatMonth, shiftDateFor, shortDate, todayIso } from './format';
+import { formatDate, formatEuro, formatMonth, formatPerGuest, shiftDateFor, shortDate, todayIso } from './format';
 
 test('formats cents as German euro amount', () => {
   expect(formatEuro(18650)).toBe('186,50 €');
@@ -36,4 +36,8 @@ test('todayIso is the local calendar date, also shortly after midnight', () => {
   expect(todayIso()).toBe('2026-12-02');
   vi.setSystemTime(new Date(2026, 0, 5, 0, 30));
   expect(todayIso()).toBe('2026-01-05');
+});
+
+test('formats a per-guest value', () => {
+  expect(formatPerGuest(3850).replace(/\s/g, ' ')).toBe('38,50 € p. P.');
 });
