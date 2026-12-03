@@ -1,5 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
-import { isValidDraft, type ShiftDraft } from '../domain/actions';
+import { isValidDraft, perGuestOf, type ShiftDraft } from '../domain/actions';
 import { formatEuro } from '../domain/format';
 import { parseDecimal } from '../domain/parse';
 import { shiftMinutes, shiftPay } from '../domain/pay';
@@ -24,6 +24,7 @@ export function ShiftForm({ initial, isNew, onSave, onCancel, onDelete }: Props)
   const saved = useRef(false);
   const minutes = shiftMinutes(draft);
   const valid = isValidDraft(draft);
+  const perGuest = perGuestOf(draft);
   const set = (patch: Partial<ShiftDraft>) => setDraft((d) => ({ ...d, ...patch }));
 
   const save = () => {
@@ -68,6 +69,21 @@ export function ShiftForm({ initial, isNew, onSave, onCancel, onDelete }: Props)
             parse={parseDecimal}
             onCommit={(euros) => set({ rateCents: Math.round(euros * 100) })}
           />
+        </div>
+        <div class="field">
+          <label class="section-label" for="shift-per-guest">Pro Kopf</label>
+          <NumberField
+            optional
+            id="shift-per-guest"
+            aria-label="Pro Kopf"
+            class="input"
+            placeholder="–"
+            value={perGuest === null ? null : perGuest / 100}
+            format={formatRate}
+            parse={parseDecimal}
+            onCommit={(euros) => set({ perGuestCents: euros === null ? null : Math.round(euros * 100) })}
+          />
+          <p class="hint">Umsatz pro Gast laut Kasse. Kann leer bleiben und später ergänzt werden.</p>
         </div>
         <div class="total-card">
           <span class="label">Gehalt</span>

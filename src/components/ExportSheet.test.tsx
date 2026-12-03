@@ -13,7 +13,7 @@ import { shareOrDownload } from '../export/share';
 import { ExportSheet } from './ExportSheet';
 
 const analysis: Analysis = {
-  from: '2026-12-01', to: '2026-12-31', shifts: [], minutes: 0, cents: 0, avgMinutes: 0,
+  from: '2026-12-01', to: '2026-12-31', shifts: [], minutes: 0, cents: 0, avgMinutes: 0, perGuest: null, perGuestCount: 0,
   granularity: 'day', buckets: [], weekdays: [],
 };
 

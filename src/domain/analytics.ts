@@ -1,9 +1,20 @@
+import { perGuestOf } from './actions';
 import { sumShifts, shiftMinutes, shiftPay } from './pay';
 import type { AppData, Shift } from './types';
 
 export type PeriodPreset = 'thisMonth' | 'lastMonth' | 'thisYear' | 'custom';
 
-export type Bucket = { key: string; label: string; shifts: number; minutes: number; cents: number };
+export type Bucket = {
+  key: string;
+  label: string;
+  shifts: number;
+  minutes: number;
+  cents: number;
+  perGuestSum: number;
+  perGuestCount: number;
+  /** Mean per-guest value of the shifts with one, in cents; null when none has a value. */
+  perGuest: number | null;
+};
 
 export type Analysis = {
   from: string;
@@ -12,6 +23,9 @@ export type Analysis = {
   minutes: number;
   cents: number;
   avgMinutes: number;
+  /** Mean per-guest value over the shifts with one; null when none has a value. */
+  perGuest: number | null;
+  perGuestCount: number;
   granularity: 'day' | 'month';
   buckets: Bucket[];
   weekdays: Bucket[];
@@ -69,13 +83,33 @@ export function periodRange(
 }
 
 function emptyBucket(key: string, label: string): Bucket {
-  return { key, label, shifts: 0, minutes: 0, cents: 0 };
+  return { key, label, shifts: 0, minutes: 0, cents: 0, perGuestSum: 0, perGuestCount: 0, perGuest: null };
 }
 
 function add(b: Bucket, s: Shift): void {
   b.shifts += 1;
   b.minutes += shiftMinutes(s);
   b.cents += shiftPay(s);
+  const pg = perGuestOf(s);
+  if (pg !== null) {
+    b.perGuestSum += pg;
+    b.perGuestCount += 1;
+    b.perGuest = Math.round(b.perGuestSum / b.perGuestCount);
+  }
+}
+
+/** Plain mean of the shift values, rounded to the cent; shifts without a value are ignored. */
+function perGuestMean(shifts: Shift[]): { perGuest: number | null; perGuestCount: number } {
+  let sum = 0;
+  let count = 0;
+  for (const s of shifts) {
+    const pg = perGuestOf(s);
+    if (pg !== null) {
+      sum += pg;
+      count += 1;
+    }
+  }
+  return { perGuest: count === 0 ? null : Math.round(sum / count), perGuestCount: count };
 }
 
 function dayBuckets(from: string, to: string): Bucket[] {
@@ -133,5 +167,5 @@ export function analyze(d: AppData, from: string, to: string): Analysis {
     add(weekdays[weekdayIndex(s.date)], s);
   }
   const avgMinutes = shifts.length === 0 ? 0 : Math.round(minutes / shifts.length);
-  return { from, to, shifts, minutes, cents, avgMinutes, granularity, buckets, weekdays };
+  return { from, to, shifts, minutes, cents, avgMinutes, ...perGuestMean(shifts), granularity, buckets, weekdays };
 }

@@ -87,3 +87,43 @@ test('a new valid value still commits live and survives blur', () => {
   fireEvent.blur(input);
   expect(onCommit).toHaveBeenCalledTimes(1);
 });
+
+function Optional({ initial = 38.5 as number | null, onCommit = (_: number | null) => {} }) {
+  const [v, setV] = useState<number | null>(initial);
+  return (
+    <NumberField
+      optional
+      value={v}
+      format={formatHours}
+      parse={parseDecimal}
+      onCommit={(n) => { setV(n); onCommit(n); }}
+      aria-label="Pro Kopf"
+      placeholder="–"
+    />
+  );
+}
+
+test('optional: an emptied field commits null and stays empty after blur', () => {
+  const onCommit = vi.fn();
+  const input = render(<Optional onCommit={onCommit} />).getByLabelText('Pro Kopf') as HTMLInputElement;
+  fireEvent.focus(input);
+  fireEvent.input(input, { target: { value: '3' } });
+  fireEvent.input(input, { target: { value: '' } });
+  expect(onCommit).toHaveBeenLastCalledWith(null);
+  expect(input.getAttribute('aria-invalid')).toBe('false');
+  fireEvent.blur(input);
+  expect(input.value).toBe('');
+  expect(onCommit).toHaveBeenLastCalledWith(null);
+});
+
+test('optional: null shows the placeholder, invalid text commits nothing', () => {
+  const onCommit = vi.fn();
+  const input = render(<Optional initial={null} onCommit={onCommit} />).getByLabelText('Pro Kopf') as HTMLInputElement;
+  expect(input.value).toBe('');
+  expect(input.placeholder).toBe('–');
+  fireEvent.input(input, { target: { value: 'abc' } });
+  expect(onCommit).not.toHaveBeenCalled();
+  expect(input.getAttribute('aria-invalid')).toBe('true');
+  fireEvent.input(input, { target: { value: '38,' } });
+  expect(onCommit).toHaveBeenLastCalledWith(38);
+});

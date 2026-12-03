@@ -129,3 +129,32 @@ test('"Schicht löschen" only deletes when confirmed', () => {
   expect(confirm).toHaveBeenCalledTimes(2);
   expect(onDelete).toHaveBeenCalledTimes(1);
 });
+
+test('Pro Kopf is empty for a new shift and saved in cents', () => {
+  const { field, getByRole, onSave } = setup();
+  expect(field('Pro Kopf').value).toBe('');
+  fireEvent.input(field('Pro Kopf'), { target: { value: '38,5' } });
+  fireEvent.click(getByRole('button', { name: 'Speichern' }));
+  expect(onSave).toHaveBeenCalledWith({ ...draft, perGuestCents: 3850 });
+});
+
+test('a cleared Pro Kopf is saved as null and does not change pay', () => {
+  const { field, getByRole, onSave, card } = setup({ isNew: false, initial: { ...draft, perGuestCents: 3850 } });
+  expect(norm(field('Pro Kopf').value)).toBe('38,50 €');
+  fireEvent.focus(field('Pro Kopf'));
+  fireEvent.input(field('Pro Kopf'), { target: { value: '' } });
+  fireEvent.blur(field('Pro Kopf'));
+  expect(card()).toContain('200,00 €');
+  fireEvent.click(getByRole('button', { name: 'Speichern' }));
+  expect(onSave).toHaveBeenCalledWith({ ...draft, perGuestCents: null });
+});
+
+test('invalid text in Pro Kopf keeps the last valid value and shows it again on blur', () => {
+  const { field, getByRole, onSave } = setup({ isNew: false, initial: { ...draft, perGuestCents: 3850 } });
+  fireEvent.focus(field('Pro Kopf'));
+  fireEvent.input(field('Pro Kopf'), { target: { value: 'abc' } });
+  fireEvent.click(getByRole('button', { name: 'Speichern' }));
+  expect(onSave).toHaveBeenCalledWith({ ...draft, perGuestCents: 3850 });
+  fireEvent.blur(field('Pro Kopf'));
+  expect(norm(field('Pro Kopf').value)).toBe('38,50 €');
+});

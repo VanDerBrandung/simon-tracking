@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import type { AppData } from '../domain/types';
 import { analyze, periodRange, type PeriodPreset } from '../domain/analytics';
-import { formatDate, formatEuro, shortDate, todayIso } from '../domain/format';
+import { perGuestOf } from '../domain/actions';
+import { formatDate, formatEuro, perGuestSuffix, shortDate, todayIso } from '../domain/format';
 import { shiftMinutes, shiftPay } from '../domain/pay';
 import { formatMinutesAsHours } from '../domain/time';
 import { DateField } from '../components/DateField';
@@ -19,6 +20,7 @@ const PERIODS: { value: PeriodPreset; label: string }[] = [
 const METRICS: { value: Metric; label: string }[] = [
   { value: 'minutes', label: 'Stunden' },
   { value: 'cents', label: 'Gehalt' },
+  { value: 'perGuest', label: 'Pro Kopf' },
 ];
 
 export function Analytics({ data }: { data: AppData }) {
@@ -67,6 +69,13 @@ export function Analytics({ data }: { data: AppData }) {
               <div class="kpi"><dt>Gehalt</dt><dd>{formatEuro(analysis.cents)}</dd></div>
               <div class="kpi"><dt>Schichten</dt><dd>{analysis.shifts.length}</dd></div>
               <div class="kpi"><dt>Ø Std.</dt><dd>{formatMinutesAsHours(analysis.avgMinutes)}</dd></div>
+              <div class="kpi wide">
+                <dt>Ø Pro Kopf</dt>
+                <dd>{analysis.perGuest === null ? '–' : formatEuro(analysis.perGuest)}</dd>
+                <small class="muted">
+                  aus {analysis.perGuestCount} von {analysis.shifts.length} {analysis.shifts.length === 1 ? 'Schicht' : 'Schichten'}
+                </small>
+              </div>
             </dl>
 
             <section class="field">
@@ -98,7 +107,7 @@ export function Analytics({ data }: { data: AppData }) {
                   <li key={s.id} class="entry-line period-shift">
                     <span class="shift-main">
                       <strong>{formatDate(s.date)}</strong>
-                      <small>{s.start}–{s.end} · {formatMinutesAsHours(shiftMinutes(s))} Std.</small>
+                      <small>{s.start}–{s.end} · {formatMinutesAsHours(shiftMinutes(s))} Std.{perGuestSuffix(perGuestOf(s))}</small>
                     </span>
                     <span class="amount">{formatEuro(shiftPay(s))}</span>
                   </li>

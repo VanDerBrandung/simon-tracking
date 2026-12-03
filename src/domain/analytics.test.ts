@@ -35,7 +35,7 @@ describe('analyze buckets', () => {
     const a = analyze(data([shift('2026-12-02')]), '2026-12-01', '2026-12-31');
     expect(a.granularity).toBe('day');
     expect(a.buckets).toHaveLength(31);
-    expect(a.buckets[0]).toEqual({ key: '2026-12-01', label: '01.12.', shifts: 0, minutes: 0, cents: 0 });
+    expect(a.buckets[0]).toEqual({ key: '2026-12-01', label: '01.12.', shifts: 0, minutes: 0, cents: 0, perGuestSum: 0, perGuestCount: 0, perGuest: null });
     expect(a.buckets[1].shifts).toBe(1);
     expect(a.buckets[2]).toMatchObject({ shifts: 0, minutes: 0, cents: 0 });
   });
@@ -132,5 +132,36 @@ describe('analyze totals', () => {
     expect(a.minutes).toBe(121);
     expect(a.avgMinutes).toBe(Math.round(121 / 2));
     expect(analyze(data([]), '2026-12-01', '2026-12-31').avgMinutes).toBe(0);
+  });
+});
+
+describe('per-guest averages', () => {
+  const pg = (date: string, perGuestCents: number | null | undefined) => ({ ...shift(date), perGuestCents });
+
+  test('the period mean ignores shifts without a value', () => {
+    const a = analyze(data([pg('2026-12-01', 3000), pg('2026-12-02', 4000), pg('2026-12-03', null), shift('2026-12-04')]), '2026-12-01', '2026-12-31');
+    expect(a.perGuest).toBe(3500);
+    expect(a.perGuestCount).toBe(2);
+  });
+  test('the mean is rounded to the cent', () => {
+    expect(analyze(data([pg('2026-12-01', 3333), pg('2026-12-02', 3334)]), '2026-12-01', '2026-12-31').perGuest).toBe(3334);
+  });
+  test('no values give null, not 0', () => {
+    const a = analyze(data([shift('2026-12-01'), pg('2026-12-02', null)]), '2026-12-01', '2026-12-31');
+    expect(a.perGuest).toBeNull();
+    expect(a.perGuestCount).toBe(0);
+  });
+  test('day buckets average the shifts of that day; days without values are null', () => {
+    const a = analyze(data([pg('2026-12-01', 3000), pg('2026-12-01', 4001), shift('2026-12-02')]), '2026-12-01', '2026-12-31');
+    expect(a.buckets[0].perGuest).toBe(3501);
+    expect(a.buckets[1].perGuest).toBeNull();
+    expect(a.buckets[2].perGuest).toBeNull();
+  });
+  test('month buckets average shifts, not days', () => {
+    const a = analyze(data([pg('2026-11-01', 3000), pg('2026-11-01', 3000), pg('2026-11-02', 6000)]), '2026-01-01', '2026-12-31');
+    const nov = a.buckets.find((b) => b.key === '2026-11')!;
+    expect(nov.perGuest).toBe(4000);
+    expect(nov.perGuestCount).toBe(3);
+    expect(a.buckets.find((b) => b.key === '2026-10')!.perGuest).toBeNull();
   });
 });
