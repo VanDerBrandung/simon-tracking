@@ -131,3 +131,33 @@ test('Exportieren opens the export sheet', () => {
   fireEvent.click(getByRole('button', { name: 'Exportieren' }));
   expect(getByRole('dialog')).toBeTruthy();
 });
+
+const withPerGuest: AppData = {
+  ...data,
+  shifts: [
+    { ...shift('a', '2026-12-01', '22:00', '06:00'), perGuestCents: 3000 },
+    { ...shift('b', '2026-12-02', '22:30', '06:00'), perGuestCents: 4000 },
+    shift('c', '2026-12-03', '22:00', '06:00'),
+  ],
+};
+
+test('Ø Pro Kopf shows the mean and how many shifts it comes from', () => {
+  const { container } = render(<Analytics data={withPerGuest} />);
+  expect(kpi(container, 'Ø Pro Kopf')).toBe('35,00 €');
+  expect(norm(container.querySelector('.kpi.wide')!.textContent)).toContain('aus 2 von 3 Schichten');
+});
+
+test('Ø Pro Kopf shows a dash without values, also for shifts stored before the field existed', () => {
+  const { container } = render(<Analytics data={data} />);
+  expect(kpi(container, 'Ø Pro Kopf')).toBe('–');
+  expect(norm(container.textContent)).not.toMatch(/NaN|undefined/);
+});
+
+test('the chart can show Pro Kopf, and the period list shows the value', () => {
+  const { getByRole, getByTestId, container } = render(<Analytics data={withPerGuest} />);
+  fireEvent.click(getByRole('button', { name: 'Pro Kopf' }));
+  expect(getByTestId('chart').getAttribute('data-metric')).toBe('perGuest');
+  const rows = [...container.querySelectorAll('.period-shift')].map((r) => norm(r.textContent));
+  expect(rows[0]).toContain('30,00 € p. P.');
+  expect(rows[2]).not.toContain('p. P.');
+});

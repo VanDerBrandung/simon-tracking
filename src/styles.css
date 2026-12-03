@@ -106,6 +106,8 @@ h1, h2, p { margin: 0; }
 .kpi { background: var(--surface); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
 .kpi dt { font-size: 12px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: var(--muted); }
 .kpi dd { margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi.wide { grid-column: 1 / -1; }
+.kpi small { font-size: 12px; }
 
 .chart-group { padding: 8px 12px 4px 4px; }
 .chart-box { position: relative; width: 100%; }

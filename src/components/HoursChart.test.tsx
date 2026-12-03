@@ -36,6 +36,7 @@ import { HoursChart, hourStepMinutes } from './HoursChart';
 const bucket = (label: string, minutes: number, cents = 0, perGuest: number | null = null): Bucket => ({
   key: label, label, shifts: minutes ? 1 : 0, minutes, cents, perGuestSum: perGuest ?? 0, perGuestCount: perGuest === null ? 0 : 1, perGuest,
 });
+const norm = (s: string | null) => (s ?? '').replace(/\s+/g, ' ').trim();
 const chart = () => created[created.length - 1] as FakeChart;
 
 beforeEach(() => { created.length = 0; });
@@ -92,4 +93,13 @@ test('example steps: 8 h -> 2 h, 10000 min -> 50 h', () => {
 test('the aria-label lists only non-empty buckets', () => {
   const { getByRole } = render(<HoursChart buckets={[bucket('01.12.', 480), bucket('02.12.', 0)]} metric="minutes" />);
   expect(getByRole('img').getAttribute('aria-label')).toBe('01.12.: 8 Std.');
+});
+
+test('per guest: buckets without a value have no bar and are left out of the aria-label', () => {
+  const { getByRole } = render(<HoursChart buckets={[bucket('01.12.', 480, 0, 3850), bucket('02.12.', 480, 0, null)]} metric="perGuest" />);
+  expect(chart().data.datasets[0].data).toEqual([3850, null]);
+  expect(chart().options.plugins.tooltip.callbacks.label({ raw: 3850 })).toMatch(/^38,50\s€ p\. P\.$/);
+  expect(chart().options.scales.y.ticks.callback(4000)).toMatch(/^40\s€$/);
+  expect(chart().options.scales.y.ticks.stepSize).toBeUndefined();
+  expect(norm(getByRole('img').getAttribute('aria-label'))).toBe('01.12.: 38,50 € p. P.');
 });

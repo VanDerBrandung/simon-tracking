@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import type { Bucket } from '../domain/analytics';
-import { formatEuro } from '../domain/format';
+import { formatEuro, formatPerGuest } from '../domain/format';
 import { formatMinutesAsHours } from '../domain/time';
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
-export type Metric = 'minutes' | 'cents';
+export type Metric = 'minutes' | 'cents' | 'perGuest';
 
 const TEXT = '#E7E5E0';
 const MUTED = '#9A9893';
@@ -14,12 +14,13 @@ const GRID = '#262626';
 const FONT = "Montserrat, Jost, 'Avenir Next', system-ui, sans-serif";
 
 function formatValue(metric: Metric, v: number): string {
+  if (metric === 'perGuest') return formatPerGuest(v);
   return metric === 'cents' ? formatEuro(v) : `${formatMinutesAsHours(v)} Std.`;
 }
 
 /** Axis tick: compact values (whole euros / hours). */
 function formatTick(metric: Metric, v: number): string {
-  return metric === 'cents' ? `${Math.round(v / 100)} €` : formatMinutesAsHours(v);
+  return metric === 'minutes' ? formatMinutesAsHours(v) : `${Math.round(v / 100)} €`;
 }
 
 /** Y-axis step in minutes: a "nice" whole number of hours giving at most four intervals. */
@@ -31,7 +32,7 @@ export function hourStepMinutes(maxMinutes: number): number {
 
 export function HoursChart({ buckets, metric }: { buckets: Bucket[]; metric: Metric }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const chart = useRef<Chart<'bar'> | null>(null);
+  const chart = useRef<Chart<'bar', (number | null)[]> | null>(null);
   const metricRef = useRef<Metric>(metric);
   metricRef.current = metric;
 
@@ -85,17 +86,20 @@ export function HoursChart({ buckets, metric }: { buckets: Bucket[]; metric: Met
     const c = chart.current;
     if (!c) return;
     c.data.labels = buckets.map((b) => b.label);
+    // Per guest: a bucket without values has no bar (null), it must not look like 0 €.
     const values = buckets.map((b) => b[metric]);
     c.data.datasets[0].data = values;
     // Hours: whole-hour ticks (3,33 h would be unreadable). Euros: automatic.
     const y = c.options.scales!.y as { ticks: { stepSize?: number } };
-    y.ticks.stepSize = metric === 'minutes' ? hourStepMinutes(Math.max(0, ...values)) : undefined;
+    y.ticks.stepSize = metric === 'minutes' ? hourStepMinutes(Math.max(0, ...values.map((v) => v ?? 0))) : undefined;
     c.update('none');
   });
 
   const summary = buckets
-    .filter((b) => b[metric] > 0)
-    .map((b) => `${b.label}: ${formatValue(metric, b[metric])}`)
+    .flatMap((b) => {
+      const v = b[metric];
+      return v !== null && v > 0 ? [`${b.label}: ${formatValue(metric, v)}`] : [];
+    })
     .join(', ');
 
   return (
