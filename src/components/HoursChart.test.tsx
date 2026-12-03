@@ -33,7 +33,9 @@ vi.mock('chart.js', () => {
 
 import { HoursChart, hourStepMinutes } from './HoursChart';
 
-const bucket = (label: string, minutes: number, cents = 0): Bucket => ({ key: label, label, shifts: minutes ? 1 : 0, minutes, cents });
+const bucket = (label: string, minutes: number, cents = 0, perGuest: number | null = null): Bucket => ({
+  key: label, label, shifts: minutes ? 1 : 0, minutes, cents, perGuestSum: perGuest ?? 0, perGuestCount: perGuest === null ? 0 : 1, perGuest,
+});
 const chart = () => created[created.length - 1] as FakeChart;
 
 beforeEach(() => { created.length = 0; });
